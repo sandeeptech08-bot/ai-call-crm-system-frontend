@@ -10,8 +10,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AuthApp — Bolna",
-  description: "Secure authentication powered by JWT + Redis",
+  title: "CallingAgent",
+  description: "AI-powered outbound calling and lead management platform",
 };
 
 export default function RootLayout({
