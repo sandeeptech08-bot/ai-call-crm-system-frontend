@@ -108,8 +108,11 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
       const isProtected =
         pathname.startsWith("/dashboard") ||
-        pathname.startsWith("/settings") ||
-        pathname.startsWith("/assistants");
+        pathname.startsWith("/assistants") ||
+        pathname.startsWith("/projects") ||
+        pathname.startsWith("/leads") ||
+        pathname.startsWith("/call-history") ||
+        pathname.startsWith("/profile");
       const isAuthPage = pathname === "/login" || pathname === "/register";
 
       if (isProtected && !isAuthenticated) {
