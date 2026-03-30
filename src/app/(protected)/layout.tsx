@@ -61,7 +61,7 @@ export default function ProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -87,6 +87,11 @@ export default function ProtectedLayout({
       // ignore
     }
   }, [hasToken, isLoading, userId]);
+
+  // Open sidebar by default on desktop (lg+), keep closed on mobile/tablet
+  useEffect(() => {
+    if (window.innerWidth >= 1024) setSidebarOpen(true);
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -164,6 +169,10 @@ export default function ProtectedLayout({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  // Auto-close sidebar on mobile after navigation
+                  if (window.innerWidth < 1024) setSidebarOpen(false);
+                }}
                 className={[
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150",
                   isActive

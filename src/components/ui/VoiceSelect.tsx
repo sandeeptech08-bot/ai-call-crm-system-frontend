@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
-  import { createPortal } from "react-dom";
+import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { BolnaVoice } from "@/hooks/useVoices";
 
 interface Props {
@@ -14,13 +14,25 @@ interface DropdownPos {
   top: number;
   left: number;
   width: number;
-  openUp: boolean;
+}
+
+function computePos(trigger: HTMLButtonElement, voiceCount: number): DropdownPos {
+  const rect = trigger.getBoundingClientRect();
+  const dropdownHeight = Math.min(voiceCount * 48 + 100, 320);
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const openUp = spaceBelow < dropdownHeight && rect.top > dropdownHeight;
+  return {
+    // position: fixed — no scrollY offset needed
+    top: openUp ? rect.top - dropdownHeight - 4 : rect.bottom + 4,
+    left: rect.left,
+    width: rect.width,
+  };
 }
 
 export function VoiceSelect({ voices, value, onChange }: Props) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<DropdownPos>({ top: 0, left: 0, width: 300, openUp: false });
+  const [pos, setPos] = useState<DropdownPos>({ top: 0, left: 0, width: 300 });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const selected = voices.find((v) => v.voice_id === value) ?? null;
@@ -36,34 +48,21 @@ export function VoiceSelect({ voices, value, onChange }: Props) {
     );
   });
 
-  const calcPos = useCallback(() => {
-    if (!triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const dropdownHeight = Math.min(filtered.length * 48 + 100, 320);
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const openUp = spaceBelow < dropdownHeight && rect.top > dropdownHeight;
-    setPos({
-      top: openUp ? rect.top + window.scrollY - dropdownHeight - 4 : rect.bottom + window.scrollY + 4,
-      left: rect.left + window.scrollX,
-      width: rect.width,
-      openUp,
-    });
-  }, [filtered.length]);
-
+  // Recompute position on scroll/resize while open
   useEffect(() => {
     if (!open) return;
-    calcPos();
-
-    function onScroll() { calcPos(); }
-    function onResize() { calcPos(); }
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onResize);
+    function recalc() {
+      if (triggerRef.current) setPos(computePos(triggerRef.current, voices.length));
+    }
+    window.addEventListener("scroll", recalc, true);
+    window.addEventListener("resize", recalc);
     return () => {
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", recalc, true);
+      window.removeEventListener("resize", recalc);
     };
-  }, [open, calcPos]);
+  }, [open, voices.length]);
 
+  // Close on outside click
   useEffect(() => {
     if (!open) return;
     function handler(e: MouseEvent) {
@@ -80,11 +79,13 @@ export function VoiceSelect({ voices, value, onChange }: Props) {
   }, [open]);
 
   function handleOpen() {
-    if (!open) {
-      setSearch("");
-      setOpen(true);
-    } else {
+    if (open) {
       setOpen(false);
+    } else {
+      setSearch("");
+      // Compute position BEFORE opening so the portal never flashes at (0,0)
+      if (triggerRef.current) setPos(computePos(triggerRef.current, voices.length));
+      setOpen(true);
     }
   }
 
@@ -98,7 +99,7 @@ export function VoiceSelect({ voices, value, onChange }: Props) {
     <div
       ref={dropdownRef}
       style={{
-        position: "absolute",
+        position: "fixed",
         top: pos.top,
         left: pos.left,
         width: pos.width,

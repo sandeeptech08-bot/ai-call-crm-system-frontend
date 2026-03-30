@@ -435,6 +435,7 @@ export default function CallHistoryPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   // Two separate sidebar states
   const [transcriptRecord, setTranscriptRecord] = useState<CallRecord | null>(null);
@@ -463,8 +464,10 @@ export default function CallHistoryPage() {
     <div className="flex flex-col h-full overflow-hidden bg-gray-50">
       {/* Toolbar */}
       <div className="px-6 pt-4 pb-3 shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-48">
+        {/* Top row */}
+        <div className="flex items-center gap-2">
+          {/* Search */}
+          <div className="relative flex-1 min-w-0">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
@@ -473,22 +476,35 @@ export default function CallHistoryPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search phone numbers…"
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+              className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 text-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
             />
+            {searchInput && (
+              <button onClick={() => setSearchInput("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            )}
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+
+          {/* Filter toggle */}
+          <button
+            onClick={() => setFilterOpen(!filterOpen)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-medium transition-colors shrink-0 ${
+              statusFilter ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
           >
-            <option value="">All statuses</option>
-            {["queued","initiated","ringing","in_progress","completed","call_disconnected","failed","no_answer","busy","cancelled"].map((s) => (
-              <option key={s} value={s}>{formatStatus(s)}</option>
-            ))}
-          </select>
+            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+            </svg>
+            <span className="hidden sm:inline">Filters</span>
+            {statusFilter && (
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold">1</span>
+            )}
+          </button>
+
+          {/* Refresh */}
           <button
             onClick={refreshCallHistory}
-            className="p-2 rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors"
+            className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors shrink-0"
             title="Refresh"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -496,7 +512,69 @@ export default function CallHistoryPage() {
             </svg>
           </button>
         </div>
+
+        {/* Desktop inline filter panel */}
+        {filterOpen && (
+          <div className="hidden md:block mt-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500 whitespace-nowrap">Status</span>
+                <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                  <option value="">All</option>
+                  {["queued","initiated","ringing","in_progress","completed","call_disconnected","failed","no_answer","busy","cancelled"].map((s) => (
+                    <option key={s} value={s}>{formatStatus(s)}</option>
+                  ))}
+                </select>
+              </div>
+              {statusFilter && (
+                <button onClick={() => { setStatusFilter(""); setPage(1); }}
+                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Mobile bottom sheet filter */}
+      {filterOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setFilterOpen(false)} />
+          <div className="relative bg-white rounded-t-3xl shadow-2xl px-5 pt-5 pb-8">
+            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-5" />
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-base font-bold text-slate-900">Filters</h3>
+              <button onClick={() => setFilterOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-slate-700">Call Status</label>
+                <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                  <option value="">All statuses</option>
+                  {["queued","initiated","ringing","in_progress","completed","call_disconnected","failed","no_answer","busy","cancelled"].map((s) => (
+                    <option key={s} value={s}>{formatStatus(s)}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={() => { setStatusFilter(""); setPage(1); setFilterOpen(false); }}
+                className="flex-1 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+              >Clear all</button>
+              <button
+                onClick={() => setFilterOpen(false)}
+                className="flex-1 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
+              >Done</button>
+            </div>
+          </div>
+        </div>
+      )}
 
         {/* Table */}
         <div className="flex-1 overflow-auto px-6 pb-6">
@@ -513,103 +591,158 @@ export default function CallHistoryPage() {
             </div>
           ) : (
             <>
-              <div className="overflow-hidden rounded-xl shadow border border-gray-200">
+              {/* ── Mobile cards (md:hidden) ── */}
+              <div className="md:hidden">
+                {records.length === 0 ? (
+                  <div className="bg-white rounded-xl border border-gray-200 shadow-sm py-16 flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mb-4">
+                      <svg className="w-8 h-8 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-slate-800 mb-1">No calls yet</h3>
+                    <p className="text-sm text-slate-500">{search || statusFilter ? "Try adjusting your filters" : "Calls appear here after they are made"}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {records.map((record, idx) => {
+                      const hasTranscript = !!(record.transcript || record.recording_url);
+                      const hasExtracted = !!(record.extracted_data && Object.keys(record.extracted_data).length > 0);
+                      return (
+                        <div key={record._id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+                          <div className="flex items-start gap-3 mb-3">
+                            <div className="w-9 h-9 rounded-full bg-linear-to-br from-slate-600 to-slate-800 flex items-center justify-center shrink-0">
+                              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-semibold text-slate-900 truncate">{record.leadId?.leadName ?? "Unknown"}</p>
+                              <p className="text-xs font-mono text-slate-400">{record.recipient_phone_number ?? "—"}</p>
+                            </div>
+                            <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[record.status] ?? "bg-slate-100 text-slate-500"}`}>
+                              {formatStatus(record.status)}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mb-3">
+                            {record.agent_name && <div><span className="text-gray-400">Agent: </span><span className="text-gray-700 font-medium">{record.agent_name}</span></div>}
+                            {record.call_duration && <div><span className="text-gray-400">Duration: </span><span className="text-gray-700 font-medium">{formatDuration(record.call_duration)}</span></div>}
+                            {record.leadId?.projectName && <div className="col-span-2"><span className="text-gray-400">Project: </span><span className="text-gray-700 font-medium">{record.leadId.projectName}</span></div>}
+                            <div className="col-span-2"><span className="text-gray-400">Date: </span><span className="text-gray-700">{formatDate(record.createdAt)}</span></div>
+                          </div>
+                          <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                            {hasTranscript ? (
+                              <button onClick={() => { setTranscriptRecord(record); setDataRecord(null); }}
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+                                Transcript
+                              </button>
+                            ) : (
+                              <span className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed">
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+                                Transcript
+                              </span>
+                            )}
+                            {hasExtracted ? (
+                              <button onClick={() => { setDataRecord(record); setTranscriptRecord(null); }}
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 transition-colors">
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+                                Data
+                              </button>
+                            ) : (
+                              <span className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed">
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+                                Data
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {/* Mobile pagination */}
+                {total > 0 && (
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-500 tabular-nums">{(page-1)*limit+1}–{Math.min(page*limit,total)} of {total}</span>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => setPage(p=>Math.max(1,p-1))} disabled={page===1}
+                        className="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 disabled:opacity-40 transition-colors">
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                      </button>
+                      <span className="text-sm font-semibold text-slate-700 tabular-nums min-w-10 text-center">{page}/{totalPages||1}</span>
+                      <button onClick={() => setPage(p=>Math.min(totalPages,p+1))} disabled={page>=totalPages}
+                        className="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 disabled:opacity-40 transition-colors">
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* ── Desktop table (hidden md:block) ── */}
+              <div className="hidden md:block overflow-hidden rounded-xl shadow border border-gray-200">
+                <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gray-50 border-b-2 border-indigo-500">
                       <th className="text-center px-3 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 w-10">N</th>
                       <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200">Lead</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden sm:table-cell">Phone</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden lg:table-cell">Agent</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden lg:table-cell">Phone</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden xl:table-cell">Agent</th>
                       <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200">Status</th>
-                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden md:table-cell">Duration</th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden lg:table-cell">Duration</th>
                       <th className="text-left px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap border-r border-gray-200 hidden xl:table-cell">Date</th>
                       <th className="px-4 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wide whitespace-nowrap text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-100">
                     {records.length === 0 ? (
-                      <tr>
-                        <td colSpan={8} className="px-4 py-16 text-center">
-                          <div className="flex flex-col items-center gap-3">
-                            <svg className="w-14 h-14 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                            </svg>
-                            <p className="text-base font-semibold text-slate-700">No calls yet</p>
-                            <p className="text-sm text-slate-400">
-                              {search || statusFilter ? "Try adjusting your filters" : "Calls appear here after they are made"}
-                            </p>
+                      <tr><td colSpan={8} className="px-4 py-16 text-center">
+                        <div className="flex flex-col items-center gap-4">
+                          <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center">
+                            <svg className="w-8 h-8 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
                           </div>
-                        </td>
-                      </tr>
+                          <h3 className="text-lg font-semibold text-slate-800">No calls yet</h3>
+                          <p className="text-sm text-slate-500">{search || statusFilter ? "Try adjusting your filters" : "Calls appear here after they are made"}</p>
+                        </div>
+                      </td></tr>
                     ) : records.map((record, idx) => {
                       const hasTranscript = !!(record.transcript || record.recording_url);
                       const hasExtracted = !!(record.extracted_data && Object.keys(record.extracted_data).length > 0);
                       return (
                         <tr key={record._id} className="hover:bg-indigo-50 transition-colors">
-                          <td className="px-3 py-3 text-center text-xs font-medium text-slate-400 border-r border-gray-200 w-10 tabular-nums">{(page - 1) * limit + idx + 1}</td>
+                          <td className="px-3 py-3 text-center text-xs font-medium text-slate-400 border-r border-gray-200 w-10 tabular-nums">{(page-1)*limit+idx+1}</td>
                           <td className="px-4 py-3 border-r border-gray-200">
-                            <p className="font-medium text-slate-900">
-                              {record.leadId?.leadName ?? <span className="text-slate-400 font-normal">Unknown</span>}
-                            </p>
-                            {record.leadId?.projectName && (
-                              <p className="text-xs text-slate-400 truncate max-w-32">{record.leadId.projectName}</p>
-                            )}
+                            <p className="font-medium text-slate-900">{record.leadId?.leadName ?? <span className="text-slate-400 font-normal">Unknown</span>}</p>
+                            {record.leadId?.projectName && <p className="text-xs text-slate-400 truncate max-w-32">{record.leadId.projectName}</p>}
                           </td>
-                          <td className="px-4 py-3 text-slate-600 font-mono text-xs hidden sm:table-cell border-r border-gray-200">
-                            {record.recipient_phone_number ?? <span className="text-slate-300">—</span>}
-                          </td>
-                          <td className="px-4 py-3 text-slate-500 text-xs hidden lg:table-cell border-r border-gray-200">
-                            {record.agent_name ?? <span className="text-slate-300">—</span>}
-                          </td>
+                          <td className="px-4 py-3 text-slate-600 font-mono text-xs hidden lg:table-cell border-r border-gray-200">{record.recipient_phone_number ?? <span className="text-slate-300">—</span>}</td>
+                          <td className="px-4 py-3 text-slate-500 text-xs hidden xl:table-cell border-r border-gray-200">{record.agent_name ?? <span className="text-slate-300">—</span>}</td>
                           <td className="px-4 py-3 border-r border-gray-200">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[record.status] ?? "bg-slate-100 text-slate-500"}`}>
-                              {formatStatus(record.status)}
-                            </span>
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[record.status] ?? "bg-slate-100 text-slate-500"}`}>{formatStatus(record.status)}</span>
                           </td>
-                          <td className="px-4 py-3 text-slate-500 text-sm hidden md:table-cell border-r border-gray-200">
-                            {formatDuration(record.call_duration)}
-                          </td>
-                          <td className="px-4 py-3 text-slate-400 text-xs hidden xl:table-cell whitespace-nowrap border-r border-gray-200">
-                            {formatDate(record.createdAt)}
-                          </td>
+                          <td className="px-4 py-3 text-slate-500 text-sm hidden lg:table-cell border-r border-gray-200">{formatDuration(record.call_duration)}</td>
+                          <td className="px-4 py-3 text-slate-400 text-xs hidden xl:table-cell whitespace-nowrap border-r border-gray-200">{formatDate(record.createdAt)}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-1.5 justify-center">
                               {hasTranscript ? (
-                                <button
-                                  onClick={() => { setTranscriptRecord(record); setDataRecord(null); }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 transition-colors"
-                                  title="View transcript & recording"
-                                >
-                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                                  </svg>
+                                <button onClick={() => { setTranscriptRecord(record); setDataRecord(null); }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 border border-slate-200 transition-colors">
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
                                   Transcript
                                 </button>
                               ) : (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed">
-                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                                  </svg>
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
                                   Transcript
                                 </span>
                               )}
                               {hasExtracted ? (
-                                <button
-                                  onClick={() => { setDataRecord(record); setTranscriptRecord(null); }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border border-indigo-200 transition-colors"
-                                  title="View extracted data"
-                                >
-                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
-                                  </svg>
+                                <button onClick={() => { setDataRecord(record); setTranscriptRecord(null); }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border border-indigo-200 transition-colors">
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
                                   Data
                                 </button>
                               ) : (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed">
-                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
-                                  </svg>
+                                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
                                   Data
                                 </span>
                               )}
@@ -619,45 +752,37 @@ export default function CallHistoryPage() {
                       );
                     })}
                   </tbody>
+                  {total > 0 && (
+                    <tfoot>
+                      <tr>
+                        <td colSpan={8} className="px-4 py-2.5 bg-gray-50 border-t border-gray-200">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-slate-500 tabular-nums">{(page-1)*limit+1}–{Math.min(page*limit,total)} of {total}</span>
+                            <div className="flex items-center gap-2">
+                              <select value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}
+                                className="px-2 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                {[10,20,50,100].map(n=><option key={n} value={n}>{n}/page</option>)}
+                              </select>
+                              <button onClick={() => setPage(p=>Math.max(1,p-1))} disabled={page===1}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-white disabled:opacity-40 transition-colors">
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                                Prev
+                              </button>
+                              <span className="text-sm font-medium text-slate-700 tabular-nums px-1">{page}/{totalPages||1}</span>
+                              <button onClick={() => setPage(p=>Math.min(totalPages,p+1))} disabled={page>=totalPages}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-white disabled:opacity-40 transition-colors">
+                                Next
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
-              </div>
-
-              {/* ── Pagination — outside table so it stays fixed when scrolling ── */}
-              {total > 0 && (
-                <div className="mt-3 px-4 py-2.5 bg-white rounded-xl shadow border border-gray-200">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-slate-500 tabular-nums">
-                      {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={limit}
-                        onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}
-                        className="px-2 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
-                      >
-                        {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / page</option>)}
-                      </select>
-                      <button
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        disabled={page === 1}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-40 transition-colors"
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
-                        Prev
-                      </button>
-                      <span className="text-sm font-medium text-slate-600 tabular-nums px-1">{page} / {totalPages || 1}</span>
-                      <button
-                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                        disabled={page >= totalPages}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-600 hover:bg-gray-50 disabled:opacity-40 transition-colors"
-                      >
-                        Next
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-                      </button>
-                    </div>
-                  </div>
                 </div>
-              )}
+              </div>
             </>
           )}
         </div>

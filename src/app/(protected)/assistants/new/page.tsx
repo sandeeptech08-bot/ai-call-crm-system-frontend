@@ -229,7 +229,7 @@ export default function NewAssistantPage() {
       {/* ── Body ── */}
       <div className="flex-1 flex min-h-0">
         {/* ── Sidebar with steps ── */}
-        <aside className="w-52 shrink-0 bg-slate-950 flex flex-col py-4 gap-1 overflow-y-auto">
+        <aside className="hidden sm:flex w-52 shrink-0 bg-slate-950 flex-col py-4 gap-1 overflow-y-auto">
           <div className="px-4 pb-3 mb-1 border-b border-slate-800">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Steps</p>
           </div>
@@ -262,7 +262,26 @@ export default function NewAssistantPage() {
 
         {/* ── Content ── */}
         <main className="flex-1 overflow-y-auto">
-          <div className="px-6 lg:px-10 py-7 space-y-5">
+          {/* ── Mobile step pills (sm:hidden) ── */}
+          <div className="sm:hidden flex items-center gap-2 px-4 pt-4 pb-2 overflow-x-auto border-b border-gray-100">
+            {STEPS.map((s) => {
+              const isActive = step === s.num;
+              const isDone = step > s.num;
+              return (
+                <button key={s.num} onClick={() => setStep(s.num)}
+                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    isActive ? "bg-indigo-600 text-white shadow" : isDone ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"
+                  }`}>
+                  {isDone
+                    ? <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    : <span>{s.num}</span>
+                  }
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="px-4 sm:px-6 lg:px-10 py-5 sm:py-7 space-y-5">
             {validationError && (
               <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
                 <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>

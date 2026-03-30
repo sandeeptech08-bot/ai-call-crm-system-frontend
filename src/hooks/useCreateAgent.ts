@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export interface CreateAgentPayload {
   agent_config: {
@@ -93,7 +93,11 @@ async function createAgent(payload: CreateAgentPayload): Promise<CreatedAgent> {
 }
 
 export function useCreateAgent() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: createAgent,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["assistants"] });
+    },
   });
 }
