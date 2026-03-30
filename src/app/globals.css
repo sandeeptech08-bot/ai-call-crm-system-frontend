@@ -41,3 +41,17 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
 }
+
+/* ── 3-D card-flip ──────────────────────────────────────────────────────── */
+.flip-perspective { perspective: 1100px; }
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }

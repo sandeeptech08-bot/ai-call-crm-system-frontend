@@ -32,7 +32,7 @@ function Spinner({ className = "" }: { className?: string }) {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ onFlip, compact = false }: { onFlip?: () => void; compact?: boolean } = {}) {
   const { mutate, isPending } = useRegister();
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -56,9 +56,9 @@ export function RegisterForm() {
   }
 
   return (
-    <div>
+    <div className="flex flex-col flex-1 justify-center">
       {/* Header */}
-      <div className="mb-7">
+      <div className={compact ? "mb-3" : "mb-7"}>
         <h1 className="text-2xl font-bold tracking-tight text-slate-800">
           Create an account
         </h1>
@@ -72,7 +72,7 @@ export function RegisterForm() {
         type="button"
         onClick={handleGoogleSignIn}
         disabled={googleLoading || isPending}
-        className="w-full flex items-center justify-center gap-3 h-11 px-4 mb-5 rounded-xl font-medium text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+        className={`w-full flex items-center justify-center gap-3 h-10 px-4 ${compact ? "mb-3" : "mb-5"} rounded-xl font-medium text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1`}
         aria-label="Sign up with Google"
       >
         {googleLoading ? <Spinner className="text-slate-400" /> : <GoogleIcon />}
@@ -80,14 +80,14 @@ export function RegisterForm() {
       </button>
 
       {/* Divider */}
-      <div className="flex items-center gap-3 mb-5">
+      <div className={`flex items-center gap-3 ${compact ? "mb-3" : "mb-5"}`}>
         <div className="flex-1 h-px bg-slate-100" />
         <span className="text-xs font-medium uppercase tracking-widest text-slate-400">or</span>
         <div className="flex-1 h-px bg-slate-100" />
       </div>
 
       {/* Registration Form */}
-      <form onSubmit={handleSubmit((data) => mutate(data))} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit((data) => mutate(data))} noValidate className={`${compact ? "space-y-2.5" : "space-y-4"}`}>
         <Input
           label="Full name"
           type="text"
@@ -132,14 +132,17 @@ export function RegisterForm() {
       </form>
 
       {/* Login link */}
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className={`${compact ? "mt-4" : "mt-6"} text-center text-sm text-slate-500`}>
         Already have an account?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-        >
-          Sign in
-        </Link>
+        {onFlip ? (
+          <button type="button" onClick={onFlip} className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+            Sign in
+          </button>
+        ) : (
+          <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+            Sign in
+          </Link>
+        )}
       </p>
     </div>
   );

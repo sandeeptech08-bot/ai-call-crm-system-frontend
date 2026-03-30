@@ -1,12 +1,6 @@
-import { AuthCard } from "@/components/auth/AuthCard";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { AuthFlipPage } from "@/components/auth/AuthFlipPage";
 
-/** Login page — full-screen split-panel layout with Google SSO + credentials */
 export default function LoginPage() {
-  return (
-    <AuthCard>
-      <LoginForm />
-    </AuthCard>
-  );
+  return <AuthFlipPage defaultSide="login" />;
 }
 

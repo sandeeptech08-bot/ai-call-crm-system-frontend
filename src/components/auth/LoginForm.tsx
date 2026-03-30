@@ -32,7 +32,7 @@ function Spinner({ className = "" }: { className?: string }) {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ onFlip, compact = false }: { onFlip?: () => void; compact?: boolean } = {}) {
   const { mutate, isPending, fieldError, clearError } = useLogin();
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -59,9 +59,9 @@ export function LoginForm() {
   }
 
   return (
-    <div>
+    <div className="flex flex-col flex-1 justify-center">
       {/* Header */}
-      <div className="mb-7">
+      <div className={compact ? "mb-4" : "mb-7"}>
         <h1 className="text-2xl font-bold tracking-tight text-slate-800">
           Welcome back
         </h1>
@@ -75,7 +75,7 @@ export function LoginForm() {
         type="button"
         onClick={handleGoogleSignIn}
         disabled={googleLoading || isPending}
-        className="w-full flex items-center justify-center gap-3 h-11 px-4 mb-5 rounded-xl font-medium text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+        className={`w-full flex items-center justify-center gap-3 h-10 px-4 ${compact ? "mb-3" : "mb-5"} rounded-xl font-medium text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1`}
         aria-label="Continue with Google"
       >
         {googleLoading ? <Spinner className="text-slate-400" /> : <GoogleIcon />}
@@ -83,14 +83,14 @@ export function LoginForm() {
       </button>
 
       {/* Divider */}
-      <div className="flex items-center gap-3 mb-5">
+      <div className={`flex items-center gap-3 ${compact ? "mb-3" : "mb-5"}`}>
         <div className="flex-1 h-px bg-slate-100" />
         <span className="text-xs font-medium uppercase tracking-widest text-slate-400">or</span>
         <div className="flex-1 h-px bg-slate-100" />
       </div>
 
       {/* Credentials Form */}
-      <form onSubmit={handleSubmit((data) => mutate(data))} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit((data) => mutate(data))} noValidate className={`${compact ? "space-y-3" : "space-y-4"}`}>
         <Input
           label="Email address"
           type="email"
@@ -122,6 +122,13 @@ export function LoginForm() {
           }}
         />
 
+        {/* Forgot password */}
+        <div className="flex justify-end -mt-1">
+          <a href="#" className="text-xs text-indigo-600 hover:text-indigo-700 font-medium transition-colors">
+            Forgot password?
+          </a>
+        </div>
+
         <Button
           type="submit"
           isLoading={isPending}
@@ -132,15 +139,32 @@ export function LoginForm() {
         </Button>
       </form>
 
+      {/* Feature trust strip */}
+      <div className={`${compact ? "mt-4" : "mt-5"} grid grid-cols-3 gap-2`}>
+        {[
+          { icon: "🤖", label: "AI Agents" },
+          { icon: "📊", label: "Live Analytics" },
+          { icon: "📞", label: "Auto Dialler" },
+        ].map(({ icon, label }) => (
+          <div key={label} className="flex flex-col items-center gap-1 rounded-xl bg-slate-50 border border-slate-100 py-2.5 px-1">
+            <span className="text-lg leading-none">{icon}</span>
+            <span className="text-[10px] font-medium text-slate-500 text-center leading-tight">{label}</span>
+          </div>
+        ))}
+      </div>
+
       {/* Register link */}
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className={`${compact ? "mt-4" : "mt-6"} text-center text-sm text-slate-500`}>
         Don&apos;t have an account?{" "}
-        <Link
-          href="/register"
-          className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-        >
-          Create one
-        </Link>
+        {onFlip ? (
+          <button type="button" onClick={onFlip} className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+            Create one
+          </button>
+        ) : (
+          <Link href="/register" className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+            Create one
+          </Link>
+        )}
       </p>
     </div>
   );

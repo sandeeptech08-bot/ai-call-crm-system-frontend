@@ -1,12 +1,7 @@
-import { AuthCard } from "@/components/auth/AuthCard";
-import { RegisterForm } from "@/components/auth/RegisterForm";
+import { AuthFlipPage } from "@/components/auth/AuthFlipPage";
 
 export const metadata = { title: "Create Account" };
 
 export default function RegisterPage() {
-  return (
-    <AuthCard>
-      <RegisterForm />
-    </AuthCard>
-  );
+  return <AuthFlipPage defaultSide="register" />;
 }
